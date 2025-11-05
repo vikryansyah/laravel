@@ -2056,5 +2056,71 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js" integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe" crossorigin="anonymous"></script>
     <script src="js/plugins.js"></script>
     <script src="js/script.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        
+        // 1. Pemetaan dari href (yang salah) di navbar ke selector CSS (yang benar) di halaman
+        const scrollMap = {
+          '#women': { selector: 'body', type: 'special' }, // Link 'Home'
+          '#men': { selector: '.bootstrap-tabs', type: 'selector' }, // Link 'Hewan Tersedia' -> Bagian 'Hewan Siap Adopsi'
+          '#kids': { selector: '.banner-ad.bg-info', type: 'nth', index: 1 }, // Link 'Cara Adopsi' (elemen ke-2 dengan kelas ini)
+          '#sale': { selector: '.bg-secondary.py-5.my-5', type: 'selector' }, // Link 'Donasi'
+          '#blog': { selector: '#latest-blog', type: 'selector' }, // Link 'Blog'
+          '#brand': { selector: 'footer', type: 'selector' } // Link 'Tentang Kami' -> Scroll ke footer
+        };
+
+        // 2. Ambil semua link di dalam menu utama
+        const navLinks = document.querySelectorAll('.main-menu .nav-link');
+
+        navLinks.forEach(link => {
+          const href = link.getAttribute('href');
+          
+          // 3. Cek apakah link ini ada di dalam pemetaan kita
+          if (scrollMap[href]) {
+            const targetInfo = scrollMap[href];
+
+            link.addEventListener('click', function(event) {
+              // 4. Hentikan aksi default (lompat ke hash yang salah)
+              event.preventDefault(); 
+              
+              let targetElement;
+
+              // 5. Logika untuk menemukan elemen target
+              if (targetInfo.type === 'special' && targetInfo.selector === 'body') {
+                // Kasus khusus untuk 'Home', scroll ke paling atas
+                window.scrollTo({
+                  top: 0,
+                  behavior: 'smooth'
+                });
+                return; // Selesai
+              } 
+              
+              if (targetInfo.type === 'selector') {
+                // Ambil elemen berdasarkan selector unik
+                targetElement = document.querySelector(targetInfo.selector);
+              } 
+              
+              if (targetInfo.type === 'nth') {
+                // Ambil elemen ke-N (contoh: 'Cara Adopsi' adalah elemen ke-2 [index 1])
+                const elements = document.querySelectorAll(targetInfo.selector);
+                if (elements.length > targetInfo.index) {
+                  targetElement = elements[targetInfo.index];
+                }
+              }
+
+              // 6. Jika elemen target ditemukan, scroll ke sana dengan mulus
+              if (targetElement) {
+                targetElement.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start'
+                });
+              } else {
+                console.warn('Target scroll tidak ditemukan untuk:', href);
+              }
+            });
+          }
+        });
+      });
+    </script>
   </body>
 </html>
